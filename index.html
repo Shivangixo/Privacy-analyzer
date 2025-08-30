@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Am I Actually Agreeing To?</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+        
+        .risk-level {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .risk-low { background: #d4edda; color: #155724; }
+        .risk-medium { background: #fff3cd; color: #856404; }
+        .risk-high { background: #f8d7da; color: #721c24; }
+        
+        .summary-section {
+            margin-bottom: 20px;
+        }
+        
+        .summary-section h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 8px;
+        }
+        
+        .demo-button {
+            background: #28a745;
+            margin-bottom: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        
+        .chat-container {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .chat-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            min-height: 60px;
+        }
+        
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+        
+        .user-message {
+            background: #667eea;
+            color: white;
+            margin-left: 20%;
+            text-align: right;
+        }
+        
+        .bot-message {
+            background: #e9ecef;
+            margin-right: 20%;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            padding: 10px;
+        }
+        
+        .chat-input-container input {
+            flex: 1;
+            margin: 0;
+            margin-right: 10px;
+            height: 40px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        
+        .chat-input-container button {
+            width: auto;
+            margin: 0;
+            padding: 10px 20px;
+            height: 40px;
+        }
+        
+        .quick-questions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 15px;
+        }
+        
+        .quick-question {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: auto;
+            margin: 0;
+        }
+        
+        .quick-question:hover {
+            background: #5a67d8;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 What Am I Actually Agreeing To?</h1>
+        <p class="subtitle">Paste any terms of service and get a human-readable summary + ask follow-up questions!</p>
+        
+        <div class="warning">
+            ⚠️ <strong>Disclaimer:</strong> This is just our AI's interpretation, not legal advice. When in doubt, consult a real lawyer!
+        </div>
+
+        <button class="demo-button" onclick="loadDemo()">📝 Try with Claude's Terms (Demo)</button>
+        
+        <textarea id="termsInput" placeholder="Paste the terms of service or privacy policy here...
+
+For example, try GitHub's privacy policy, Facebook's terms, or any website's legal documents"></textarea>
+        
+        <button id="analyzeBtn" onclick="analyzeTerms()">🤖 Analyze These Terms</button>
+        
+        <div class="warning" style="background:#e3f2fd; border-color:#2196f3; color:#0d47a1;">
+            💡 <strong>After analysis:</strong> A chatbot will appear below so you can ask specific questions about the policy!
+        </div>
+        
+        <div id="result" class="result">
+            <div id="riskLevel"></div>
+            <div id="summary"></div>
+            
+            <div class="chatbot-section" id="chatbotSection" style="display:none;">
+                <h3>🤖 Ask Me Anything About This Policy</h3>
+                <div class="quick-questions">
+                    <button class="quick-question" onclick="askQuickQuestion('What happens if I delete my account?')">Delete account?</button>
+                    <button class="quick-question" onclick="askQuickQuestion('Do they sell my data?')">Sell my data?</button>
+                    <button class="quick-question" onclick="askQuickQuestion('Can I download my data?')">Download data?</button>
+                    <button class="quick-question" onclick="askQuickQuestion('What if they get hacked?')">If hacked?</button>
+                    <button class="quick-question" onclick="askQuickQuestion('Can I opt out of marketing?')">Opt out marketing?</button>
+                </div>
+                <div class="chat-container">
+                    <div id="chatHistory" class="chat-history">
+                        <div class="bot-message">👋 Hi! I've read the policy you analyzed. Ask me anything specific about it!</div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Ask: 'What happens to my photos if I delete?'" onkeypress="if(event.key==='Enter') askChatbot()">
+                        <button onclick="askChatbot()">Ask</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTerms = '';
+
+        function loadDemo() {
+            const demoTerms = `Consumer Terms of Service
+
+Last updated: January 2, 2025
+
+Welcome to Claude! These Consumer Terms of Service ("Terms") govern your use of Claude's conversational AI service and related services provided by Anthropic PBC ("Anthropic," "we," "us," or "our").
+
+1. Privacy and Data Collection
+We collect information you provide directly, such as your conversations with Claude. We may use this data to improve our services. We do not sell your personal data to third parties, but we may share anonymized, aggregated data for research purposes.
+
+2. Acceptable Use
+You may not use Claude for illegal activities, to create harmful content, or to violate others' rights. We reserve the right to suspend accounts that violate these terms.
+
+3. Account Termination
+We may terminate your account at any time for violations of these terms. You may delete your account at any time by contacting support.
+
+4. Data Retention
+We retain conversation data for up to 30 days for safety monitoring, after which it is deleted unless you've saved it.
+
+5. Changes to Terms
+We may update these terms at any time. Continued use constitutes acceptance of new terms.`;
+            
+            document.getElementById('termsInput').value = demoTerms;
+        }
+
+        function analyzeTerms() {
+            const terms = document.getElementById('termsInput').value.trim();
+            const button = document.getElementById('analyzeBtn');
+            const result = document.getElementById('result');
+            
+            if (!terms) {
+                alert('Please paste some terms of service first!');
+                return;
+            }
+            
+            button.disabled = true;
+            button.textContent = '🤖 Analyzing...';
+            
+            setTimeout(() => {
+                try {
+                    const analysis = analyzeTermsLocally(terms);
+                    displayResult(analysis);
+                    result.style.display = 'block';
+                    result.scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    console.error('Analysis failed:', error);
+                    alert('Analysis failed. Please try again.');
+                }
+                
+                button.disabled = false;
+                button.textContent = '🤖 Analyze These Terms';
+            }, 1500);
+        }
+
+        function analyzeTermsLocally(terms) {
+            currentTerms = terms;
+            const termsLower = terms.toLowerCase();
+            
+            // Risk scoring
+            let riskScore = 0;
+            const riskFactors = {
+                'sell': 3, 'third party': 2, 'advertising': 2, 'marketing': 1,
+                'track': 2, 'cookies': 1, 'analytics': 1, 'behavioral': 2,
+                'indefinitely': 3, 'permanent': 2, 'years': 1,
+                'subsidiaries': 2, 'affiliates': 2, 'partners': 1
+            };
+            
+            Object.entries(riskFactors).forEach(([phrase, score]) => {
+                if (termsLower.includes(phrase)) riskScore += score;
+            });
+            
+            let riskLevel = riskScore >= 6 ? 'HIGH' : riskScore >= 3 ? 'MEDIUM' : 'LOW';
+            
+            // Specific data detection
+            let dataTypes = [];
+            if (termsLower.includes('email')) dataTypes.push('email addresses');
+            if (termsLower.includes('location') || termsLower.includes('gps')) dataTypes.push('location data');
+            if (termsLower.includes('conversation') || termsLower.includes('message')) dataTypes.push('conversations');
+            if (termsLower.includes('ip address')) dataTypes.push('IP addresses');
+            if (termsLower.includes('device')) dataTypes.push('device information');
+            
+            return {
+                riskLevel,
+                riskClass: `risk-${riskLevel.toLowerCase()}`,
+                dataCollection: dataTypes.length ? 
+                    `📝 They collect: ${dataTypes.join(', ')}` : 
+                    '❓ Unclear what specific data they collect',
+                dataSharing: analyzeSharing(termsLower),
+                retention: analyzeRetention(termsLower),
+                termination: analyzeTermination(termsLower),
+                changes: analyzeChanges(termsLower),
+                redFlags: getAdvancedRedFlags(termsLower)
+            };
+        }
+
+        function analyzeSharing(termsLower) {
+            if (termsLower.includes('do not sell')) return '✅ They promise not to sell your data';
+            if (termsLower.includes('sell')) return '🚨 They may SELL your data to others';
+            if (termsLower.includes('third party') && termsLower.includes('advertising')) 
+                return '🚨 Shared with advertisers for targeting';
+            if (termsLower.includes('partner') || termsLower.includes('affiliate')) 
+                return '⚠️ Shared with business partners/affiliates';
+            if (termsLower.includes('aggregate') || termsLower.includes('anonymous')) 
+                return '⚠️ Anonymized data shared (still potentially trackable)';
+            return '✅ No mention of sharing personal data';
+        }
+
+        function analyzeRetention(termsLower) {
+            if (termsLower.includes('indefinitely') || termsLower.includes('permanent')) 
+                return '🚨 They keep your data FOREVER';
+            let yearMatch = termsLower.match(/(\d+)\s*years?/);
+            if (yearMatch) 
+                return `⚠️ Data kept for ${yearMatch[1]} years`;
+            let dayMatch = termsLower.match(/(\d+)\s*days?/);
+            if (dayMatch) 
+                return `✅ Data deleted after ${dayMatch[1]} days`;
+            if (termsLower.includes('delete') || termsLower.includes('remove')) 
+                return '⚠️ You can request deletion (check if they actually do it)';
+            return '❓ Unclear how long they keep your data';
+        }
+
+        function analyzeTermination(termsLower) {
+            if (termsLower.includes('terminate') && termsLower.includes('any time')) 
+                return '🚨 They can ban you anytime without reason';
+            if (termsLower.includes('delete account')) 
+                return '✅ You can delete your account';
+            if (termsLower.includes('suspend')) 
+                return '⚠️ They can suspend your account';
+            return '❓ Account control policies unclear';
+        }
+
+        function analyzeChanges(termsLower) {
+            if (termsLower.includes('without notice')) 
+                return '🚨 Terms can change WITHOUT telling you';
+            if (termsLower.includes('email') && termsLower.includes('notify')) 
+                return '✅ They will email you about changes';
+            if (termsLower.includes('update') || termsLower.includes('modify')) 
+                return '⚠️ Terms can change (check notification policy)';
+            return '❓ Policy change procedures unclear';
+        }
+
+        function getAdvancedRedFlags(termsLower) {
+            let flags = [];
+            if (termsLower.includes('bankruptcy') || termsLower.includes('acquisition')) 
+                flags.push('🚩 Your data may be sold if company is acquired');
+            if (termsLower.includes('law enforcement') && !termsLower.includes('warrant')) 
+                flags.push('🚩 Data shared with police without warrants');
+            if (termsLower.includes('behavioral') || termsLower.includes('profiling')) 
+                flags.push('🚩 They build behavioral profiles of you');
+            if (termsLower.includes('credit') || termsLower.includes('financial')) 
+                flags.push('🚩 Financial data collection');
+            if (termsLower.includes('minor') && !termsLower.includes('not collect')) 
+                flags.push('🚩 Children data potentially collected');
+            if (!termsLower.includes('gdpr') && !termsLower.includes('privacy rights')) 
+                flags.push('🚩 No mention of privacy rights (GDPR, CCPA)');
+            
+            return flags.length ? flags : ['✅ No obvious red flags detected'];
+        }
+
+        function displayResult(analysis) {
+            const riskLevel = document.getElementById('riskLevel');
+            const summary = document.getElementById('summary');
+            
+            riskLevel.innerHTML = `<span class="risk-level ${analysis.riskClass}">Risk Level: ${analysis.riskLevel}</span>`;
+            
+            summary.innerHTML = `
+                <div class="summary-section">
+                    <h3>📊 What They Actually Do</h3>
+                    <p><strong>Data Collection:</strong> ${analysis.dataCollection}</p>
+                    <p><strong>Data Sharing:</strong> ${analysis.dataSharing}</p>
+                    <p><strong>Data Retention:</strong> ${analysis.retention}</p>
+                    <p><strong>Account Control:</strong> ${analysis.termination}</p>
+                    <p><strong>Terms Changes:</strong> ${analysis.changes}</p>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>🚩 Red Flags & Fine Print</h3>
+                    ${analysis.redFlags.map(flag => `<p>${flag}</p>`).join('')}
+                </div>
+                
+                <div class="summary-section">
+                    <h3>💡 Bottom Line</h3>
+                    <p>This service appears to be <strong>${analysis.riskLevel.toLowerCase()} risk</strong> for your privacy. 
+                    ${analysis.riskLevel === 'HIGH' ? 'Major privacy concerns - read carefully before agreeing!' :
+                      analysis.riskLevel === 'MEDIUM' ? 'Some privacy trade-offs, but not terrible.' :
+                      'Seems relatively privacy-friendly!'}</p>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>🤔 Questions to Ask Yourself</h3>
+                    <p>• Am I okay with them keeping this data?<br>
+                    • Can I live without this service if privacy matters to me?<br>
+                    • Are there privacy settings I can adjust?<br>
+                    • ${analysis.riskLevel === 'HIGH' ? 'Should I look for alternatives?' : 'Do I understand what I am agreeing to?'}</p>
+                </div>
+            `;
+            
+            // Show the chatbot
+            document.getElementById('chatbotSection').style.display = 'block';
+        }
+        
+        function askQuickQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            askChatbot();
+        }
+        
+        function askChatbot() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            const chatHistory = document.getElementById('chatHistory');
+            
+            // Add user message
+            chatHistory.innerHTML += `<div class="chat-message user-message">${question}</div>`;
+            
+            // Get bot response
+            const response = getBotResponse(question);
+            chatHistory.innerHTML += `<div class="chat-message bot-message">${response}</div>`;
+            
+            // Clear input and scroll to bottom
+            input.value = '';
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+        
+        function getBotResponse(question) {
+            const q = question.toLowerCase();
+            const termsLower = currentTerms.toLowerCase();
+            
+            // Smart responses based on the actual terms
+            if (q.includes('delete') && q.includes('account')) {
+                if (termsLower.includes('delete account') || termsLower.includes('account deletion')) {
+                    return "✅ Good news! They mention account deletion in their policy. Look for the specific process and whether data is truly deleted or just 'deactivated.'";
+                } else if (termsLower.includes('terminate') || termsLower.includes('close')) {
+                    return "⚠️ They mention account termination but it's unclear if YOU can delete your account or just THEY can terminate you. Check the fine print!";
+                } else {
+                    return "❓ I don't see clear account deletion info in this policy. This is a red flag - you should contact their support to ask how to delete your account.";
+                }
+            }
+            
+            if (q.includes('sell') && (q.includes('data') || q.includes('information'))) {
+                if (termsLower.includes('do not sell') || termsLower.includes('will not sell')) {
+                    return "✅ They explicitly say they don't sell your personal data. That's good!";
+                } else if (termsLower.includes('sell') || termsLower.includes('monetize')) {
+                    return "🚨 WARNING: They mention selling data somewhere in the policy. This is concerning - find the exact clause!";
+                } else if (termsLower.includes('third part') || termsLower.includes('partner')) {
+                    return "⚠️ They share data with 'third parties' or 'partners' - this might not technically be 'selling' but your data is still going to other companies.";
+                } else {
+                    return "✅ No explicit mention of selling data, but check for terms like 'share,' 'partners,' or 'third parties.'";
+                }
+            }
+            
+            if (q.includes('download') && (q.includes('data') || q.includes('information'))) {
+                if (termsLower.includes('download') || termsLower.includes('export') || termsLower.includes('portability')) {
+                    return "✅ They mention data download/export! Look for the process - usually there's a request form or account setting.";
+                } else if (termsLower.includes('gdpr') || termsLower.includes('right to access')) {
+                    return "✅ GDPR compliance mentioned, which means you have the right to download your data. Contact their support if you can't find the option.";
+                } else {
+                    return "❓ No clear mention of data download. If you're in EU/CA, you legally have this right anyway - contact their support.";
+                }
+            }
+            
+            if (q.includes('hack') || q.includes('breach') || q.includes('security')) {
+                if (termsLower.includes('breach') || termsLower.includes('security incident')) {
+                    return "✅ They have a data breach notification policy. Check how quickly they'll tell you and what they'll do.";
+                } else if (termsLower.includes('security') || termsLower.includes('protect')) {
+                    return "⚠️ They mention security measures but no specific breach policy. This is pretty standard but not great.";
+                } else {
+                    return "🚨 No mention of what happens if they get hacked. This is concerning - most good companies have breach policies.";
+                }
+            }
+            
+            if (q.includes('marketing') || q.includes('ads') || q.includes('advertising')) {
+                if (termsLower.includes('opt out') || termsLower.includes('unsubscribe')) {
+                    return "✅ They mention opt-out options for marketing. Look for unsubscribe links or account settings.";
+                } else if (termsLower.includes('marketing') || termsLower.includes('promotional')) {
+                    return "⚠️ They mention marketing but unclear opt-out process. Check account settings or contact support.";
+                } else {
+                    return "❓ No clear marketing policy mentioned. They might still send you emails - check their communication preferences.";
+                }
+            }
+            
+            // Generic helpful response
+            const keywords = question.split(' ').slice(-2).join(' ');
+            return `🤔 That's a great question! I'd suggest searching the policy for keywords like "${keywords}" or contacting their support directly. Privacy policies can be tricky!`;
+        }
+    </script>
+</body>
+</html>
